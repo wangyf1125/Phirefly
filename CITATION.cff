@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Phirefly, please cite the preprint below."
+title: Phirefly
+type: software
+authors:
+  - name: Phirefly contributors
+repository-code: "https://github.com/wangyf1125/Phirefly"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Phirefly: hierarchical quantum haplotype phasing at the chromosome scale"
+  authors:
+    - family-names: Wang
+      given-names: Yifei
+    - family-names: Le
+      given-names: Megan K.
+    - family-names: Li
+      given-names: Heng
+  journal: bioRxiv
+  year: 2026
+  doi: "10.64898/2026.11.24.768929"
+  url: "https://www.biorxiv.org/content/10.64898/2026.11.24.768929v2"
