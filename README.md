@@ -1,84 +1,38 @@
-# Phirefly
+<h2><img src="docs/assets/phirefly-logo.png" alt="" width="56" align="absmiddle"> Phirefly</h2>
 
-Phirefly phases heterozygous SNPs from long reads and extends phase sets with
-Hi-C contacts. It compresses read evidence into phaselets and hyperreads, then
-samples phaselet orientations and hyperread labels together. For each connected
-component it keeps the sampled assignment with the lowest Ising energy. Hi-C
-contacts, when supplied, are included in that energy. Phasing does not use a
-truth VCF.
+Phirefly phases heterozygous SNPs from aligned long reads and writes a phased VCF.
+It groups SNPs whose relative phase is well supported, then uses reads that span the groups to determine their orientations. Hi-C contacts are optional.
 
-## Installation
+### Install
 
-To run the publication version (v0.2.3) with the CPU CFC sampler:
+For the current release on Linux x86-64:
 
-~~~sh
-unset PYTHONPATH PYTHONHOME
-export PYTHONNOUSERSITE=1
-git clone --branch v0.2.3 https://github.com/wangyf1125/Phirefly.git
-cd Phirefly
-conda env create -f environment.yml
+```sh
+conda create -n phirefly --override-channels -c conda-forge -c bioconda python=3.11 pip htslib -y
 conda activate phirefly
-python -m pip install '.[qaia,benchmark]'
-phirefly --version
-PHIREFLY_PYTHON="$CONDA_PREFIX/bin/python" PHIREFLY_BENCHMARK=1 bash \
-    examples/mhc_smoke/run_mhc_smoke.sh out/mhc
-~~~
+python -m pip install 'phirefly[qaia,benchmark] @ https://github.com/wangyf1125/Phirefly/archive/refs/tags/v0.2.3.tar.gz'
+```
 
-The older 0.2.2 installation uses a different selection rule. In v0.2.3,
-`qaia_summary.tsv` reports `selection_objective=component_minimum_energy`
-(as a key/value row). The bundled MHC example includes HG002 truth for HE/SE checks.
-See [installation notes](docs/install.md) for source installation and GPU support,
-and [packaging/conda](packaging/conda/README.md) for recipes.
+### Run
 
-Examples: [MHC installation smoke](examples/mhc_smoke) and
-[full HG002 chromosome 1](examples/chr1), with truth, checksums and resource
-measurement commands. The chromosome example starts from observations; the
-separate BAM-to-VCF command measures the complete workflow.
+Use a coordinate-sorted, indexed BAM and an indexed VCF of unphased heterozygous SNPs on the same reference.
 
-## Usage
+```sh
+phirefly run --bam reads.bam --vcf sites.vcf.gz --sample HG002 \
+    --region chr22:1-50818468 --out-dir out/chr22
+```
 
-`phirefly run --help` lists common options; `--help-all` includes advanced
-settings and defaults. See [parameter notes](docs/parameters.md).
+The command prints the path to the indexed phased VCF. It runs on CPU by default.
+Add `--hic-bam hic.bam` to use Hi-C, or `--backend gpu-float32` with a [GPU installation](docs/install.md#gpu).
 
-Input: an indexed, coordinate-sorted BAM and an indexed biallelic heterozygous
-SNP VCF on the same reference. Coordinates are 1-based, inclusive.
+[Try the small HG002 example](examples/mhc_smoke) | [Chromosome 1 example](examples/chr1) | [Parameters](docs/parameters.md)
 
-~~~sh
-phirefly run --bam reads.bam --vcf het_sites.vcf.gz --sample SAMPLE \
-    --region chr20:1-64444167 --out-dir out/chr20 \
-    --backend cpu-float32 --threads 8
-~~~
+### Method
 
-The indexed result is:
+Wang Y, Le MK and Li H. [Phirefly: hierarchical quantum haplotype phasing at the chromosome scale](https://www.biorxiv.org/content/10.64898/2026.11.24.768929v2). bioRxiv, 2026.
 
-~~~text
-out/chr20/phaselet_qaia/phirefly/alg_CFC/phaselet_risk0p45_soft0p75_s0p25/phased.component_ps.vcf.gz
-~~~
+The command-line tool uses a classical sampler. In the paper, we also ran the compressed graphs from all 22 HG002 autosomes on quantum hardware, one component at a time. [Benchmark data and IBM replay](publication/README.md).
 
-Use a new output directory for each configuration. Existing results are never
-reused implicitly; --force recomputes the workflow. The run_manifest.json records
-arguments, dependency versions and source checksums. Use --debug-output for graph
-tables. The terminal prints a short summary; config_metrics.tsv keeps the full
-record. GPU execution requires --backend gpu-float32 and a configured GPU.
+<a href="docs/assets/figure-1.pdf"><img src="docs/assets/figure-1.png" width="520" alt="Figure 1. Reads support local SNP groups; reads spanning groups determine their relative orientations and the final haplotypes."></a>
 
-## Hi-C and Evaluation
-
-Supply `--hic-bam hic.bam` to solve long-read and contact evidence jointly in
-one CFC batch. Contacts can change phaselet orientations, not their internal
-SNP phases. Retained contact links can join
-previously disconnected long-read components. See the [Hi-C example](docs/hic.md).
-Use a fresh output directory when changing versions. Use `phirefly benchmark
---help` for truth-based evaluation.
-See [metric definitions](docs/reproducibility.md) and [publication data and offline quantum replay](publication/README.md).
-
-## Development
-
-~~~sh
-python -m pip install -e '.[qaia,test]'
-pytest -q
-~~~
-
-Start with phirefly/pipeline.py; it follows extraction, MSF, phaselet/hyperread
-construction, one CFC solve and VCF export. The extract/, phaselet/,
-hyperread/ and hic/ directories contain the corresponding algorithms.
-See [release checks](docs/release.md). MIT license.
+Figure 1 from Wang et al. ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). [Open the vector PDF](docs/assets/figure-1.pdf).

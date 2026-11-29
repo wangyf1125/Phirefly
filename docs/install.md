@@ -3,7 +3,7 @@
 Use Python 3.10 or 3.11. The tested numerical path uses NumPy 1.x and
 MindQuantum 0.12; these bounds are recorded in pyproject.toml.
 
-For the paper, use the [v0.2.3 source installation](../README.md#installation).
+For the publication release, see the [quick installation](../README.md#install) or install from the source tag below.
 
 ## Historical 0.2.2 Conda installation
 
@@ -36,11 +36,13 @@ PHIREFLY_PYTHON setting above instead of reinstalling.
 
 ## Conda plus pip
 
-From the v0.2.3 checkout:
+From a terminal:
 
 ~~~sh
 unset PYTHONPATH PYTHONHOME
 export PYTHONNOUSERSITE=1
+git clone --branch v0.2.3 https://github.com/wangyf1125/Phirefly.git
+cd Phirefly
 conda env create -f environment.yml
 conda activate phirefly
 python -I -m pip install '.[qaia]'
